@@ -5,10 +5,10 @@ runtime dependency under `skills/mole/`; test a copy outside the checkout.
 Do not import or execute analyzed repositories, install their dependencies,
 call a model API, fetch runtime resources, or publish outputs implicitly.
 
-Use one bounded feature per branch. Later feature branches may depend on earlier
-ones; record the base and validation. Do not combine unrelated changes, rewrite
-user edits, or commit/push/merge without authorization. Add focused positive and
-negative tests for changed contracts and preservation behavior.
+Keep changes focused: one feature or fix per branch. Do not combine unrelated
+changes, rewrite user edits, or commit/push/merge without authorization. Add
+focused positive and negative tests for changed contracts and preservation
+behavior.
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v
@@ -23,7 +23,8 @@ XSD validation uses `MOLE_DRAWIO_XSD` plus xmllint. Missing tools must be report
 as NOT_RUN/skipped; do not claim those checks passed. No development tool is a
 dependency of the installed skill.
 
-Schema and protocol v1 are the candidate contracts. Reject unknown versions;
-introduce an explicit migration/version decision for incompatible changes.
-Require independent review for security, persistence, update, or data-loss risks.
-User acceptance and all required release gates precede a final release/tag.
+Schema and protocol versions are explicit contracts; v1 stays compatible
+alongside v2. Reject unknown versions and make an explicit migration/version
+decision for incompatible changes. Require independent review for security,
+persistence, update, or data-loss risks. User acceptance and required release
+gates precede a final release or tag.

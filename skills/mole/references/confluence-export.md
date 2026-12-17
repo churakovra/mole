@@ -1,9 +1,10 @@
 # Draw.io and Confluence
 
-`finish` writes Markdown, offline HTML and `confluence/workflows.drawio` by
-default. Use `--format markdown` for Markdown alone; repeat `--format` to select
-HTML, drawio or Mermaid in addition. Markdown is always included. Mermaid is a
-lossy flow representation, with limitations recorded in comments.
+`finish` (v1) and `complete --output` (v2) write Markdown, offline HTML and
+`confluence/workflows.drawio` by default. Use `--format markdown` for Markdown
+alone; repeat `--format` to select HTML, drawio or Mermaid in addition. Markdown
+is always included. Mermaid is a lossy flow representation, with limitations
+recorded in comments.
 
 The uncompressed draw.io file contains one page per view and stable semantic
 cell/page IDs. Shapes use plain-text labels. Internal page links use

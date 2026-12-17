@@ -67,8 +67,22 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     doctor = commands.add_parser("doctor", help="Check the bundled Python runtime.")
     doctor.add_argument("--json", action="store_true", help="Emit machine-readable diagnostics.")
+    summaries = {
+        "start": "Start or resume a v1 analysis session.",
+        "begin": "Start or resume a goal-bound v2 investigation.",
+        "next": "Return the highest-priority pending task.",
+        "inspect": "Read paginated source context for a task.",
+        "submit": "Submit validated semantic claims for a task.",
+        "status": "Read the current session checkpoint.",
+        "check": "Assess goal requirements and output readiness.",
+        "complete": "Validate the answer and publish requested artifacts.",
+        "finish": "Compile a v1 session into output bundles.",
+        "export": "Alias for finish.",
+        "diff": "Report source changes since the last update.",
+        "update": "Refresh changed source and affected work.",
+    }
     for name in ("start", "begin", "next", "inspect", "submit", "status", "check", "complete", "finish", "export", "diff", "update"):
-        command = commands.add_parser(name, help=name + " a persistent analysis session.")
+        command = commands.add_parser(name, help=summaries[name])
         command.add_argument("--workspace", required=True)
         command.add_argument("--json", action="store_true")
         if name in ("start", "begin"):

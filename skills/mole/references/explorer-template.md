@@ -54,7 +54,8 @@ and provenance remain intact even when hidden behind a disclosure.
 
 ## Verification boundary
 
-Verify through `start`, `inspect`, `submit`, `finish`, not a hand-built preview.
+Verify through the CLI workflow (v2 `begin`/`next`/`inspect`/`submit`/`complete`,
+or legacy v1 `start`/`inspect`/`submit`/`finish`), not a hand-built preview.
 Exercise process selection, subprocess opening, Back, explicit decision branches,
 evidence/edits disclosures and source links. Check desktop and narrow layouts,
 keyboard controls, local scrolling, actual zoom readouts, and portable edit

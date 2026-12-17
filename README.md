@@ -1,22 +1,27 @@
 # MOLE
 
-**Mapping Operations, Logic & Evidence** — Follow the code. Find the why.
+**Mapping Operations, Logic & Evidence**
 
-MOLE is a self-contained Agent Skill (`$mole`) with a bundled Python engine,
-`molekit`. It inventories source, asks the agent bounded evidence-backed questions,
-and compiles a shared knowledge model into Markdown, offline HTML and draw.io.
+MOLE is an Agent Skill (`$mole`) for understanding a codebase from source evidence.
+Ask it where something is checked, trace a request, investigate a failure, or turn
+a service into an interactive business-process map.
 
-Static candidates are not verified runtime behavior.
+It is built for shell-enabled coding agents. The bundled Python engine, `molekit`,
+inventories the repository, pages evidence to the agent, validates claims and
+renders deliverables. The engine never calls an LLM. Findings stay tied to cited
+source locations and distinguish what was observed, inferred, documented or left
+unknown, so results remain reviewable as the code changes.
 
 ## Install
 
-Copy the **entire** `skills/mole/` directory to your agent's supported skill
-location. Keep its scripts, engine, schemas, references, assets and license
-alongside SKILL.md. The installed skill requires a shell and Python 3.11+.
-There is no pip/uv/npm installation, separate engine setup, Node, Docker, MCP,
-API key or network bootstrap. Node/Chrome are development-only browser-test tools.
+Copy the entire `skills/mole/` directory into your agent's skill location. Keep
+`SKILL.md` at its root with `scripts/`, `molekit/`, `schemas/`, `references/`,
+`assets/` and `LICENSE` beside it. The installed skill needs a shell and Python
+3.11+. There is no pip, uv, npm, Node, Docker, MCP server, API key or network
+setup required. Node 22+ and Chrome are needed only for the optional development
+browser tests.
 
-From any working directory, use the absolute installed path:
+Check an installed copy from any directory using its absolute path:
 
 ```bash
 python3 /absolute/path/to/mole/scripts/mole.py doctor --json
@@ -24,99 +29,82 @@ python3 /absolute/path/to/mole/scripts/mole.py --version
 python3 /absolute/path/to/mole/scripts/mole.py --help
 ```
 
-On Windows, choose a Python 3.11+ interpreter and quote paths containing spaces.
-An incomplete payload or unsupported interpreter produces an explicit error.
+On Windows, use a Python 3.11+ interpreter and quote paths containing spaces. An
+incomplete payload or unsupported interpreter returns an explicit error.
 
-## Agent workflow
+## Usage
 
-Ask a specific question for a concise sourced answer, trace a path, investigate a
-failure, or request documentation in selected formats. Explicit text-only
-requests do not require HTML. See the bundled
-[delivery recipes](skills/mole/references/delivery-recipes.md).
+Invoke `$mole` with a question, audience and scope. Examples: `$mole Where is JWT
+checked?`, `$mole Explain verify_jwt`, `$mole Trace POST /complete`, `$mole
+Investigate duplicate rewards`, `$mole Explain to me how this service works`.
 
-For "explain how this service works", the default deliverable is a local HTML
-business-process explorer: start with named processes, open their plain-language
-steps and failure paths, then drill into implementation diagrams and source
-evidence. Process descriptions include triggers, actors, outcomes and unknowns.
-Additional static scopes are grouped separately from authored business processes.
-Labeled process handoffs and step transitions cite authored claims; arrows do
-not imply verified runtime behavior. Ordering alone does not create connectors.
+Simple questions return a concise, sourced answer and no files. "Explain how this
+service works" produces an interactive process map plus a short explanation. You
+can request specific formats or scope a request to one file or directory.
 
-Invoke `$mole` in a compatible shell-enabled agent with your question, audience,
-and desired scope. The agent follows the bundled [protocol](skills/mole/references/agent-protocol.md):
+The agent follows the bundled [agent protocol](skills/mole/references/agent-protocol.md)
+and [delivery recipes](skills/mole/references/delivery-recipes.md): admit the goal
+with `begin` outside the target repository, gather bounded source context with
+`next` and `inspect`, submit revision-bound claims with `submit`, then use `check`
+and `complete` to finish. After source changes, `diff` reports what moved and
+`update` reuses unaffected knowledge while reopening affected work. The legacy v1
+`start`/`finish` flow remains supported. See the [CLI reference](docs/cli-reference.md)
+and [v2 delivery](docs/v2-delivery.md).
 
-1. Admit the original goal and deliverable with begin in a workspace outside the source repository.
-2. Use next and paginated inspect to investigate source-backed tasks.
-3. Submit revision-bound claims and canonical processes, steps and supported handoffs.
-4. Use check and complete: chat needs no files; maps publish a validated Explorer generation.
-5. Follow up using shared fresh knowledge; use diff/update after source changes.
+## Outputs
 
-Examples: `$mole Where is JWT checked?`, `$mole Explain verify_jwt`,
-`$mole Trace POST /complete`, `$mole Investigate duplicate rewards`, and
-`$mole Explain to me how this service works`. See the
-[CLI reference](docs/cli-reference.md) and the [request workflow](docs/v2-delivery.md).
-The CLI reference marks the legacy v1 `start/finish` flow separately.
+- **Markdown (always included):** workflow catalog, architecture, process pages,
+  quality report and glossary when supplied.
+- **Offline HTML:** a self-contained `explorer.html` with search, step details,
+  evidence links, keyboard controls, zoom and browser-local edits.
+- **draw.io:** a multipage `confluence/workflows.drawio` with stable IDs and
+  internal page links.
+- **Mermaid (optional):** a simplified `workflows.mmd` flow view.
 
-Scope can also be a repository-relative file or directory. The engine owns
-state/validation and never calls an LLM API. Its tasks require the current agent's
-reasoning; it does not claim to infer business intent by itself.
+Exports publish immutable generations under a dedicated output directory. Open
+`MOLE-OPEN.html` or resolve `current.json`; the returned `output` points to the
+active bundle. Previous generations stay intact, manual notes survive
+regeneration, and conflicts with edited generated sections are reported.
 
-## Outputs and preservation
-
-Markdown is always included: a workflow catalog, component architecture, process
-pages, quality report, and glossary when supplied. HTML is a portable single file
-with tree/search, evidence details, nested navigation, keyboard controls,
-Fit-relative zoom, local scrolling/pan, and browser-local editing.
-The draw.io export is multipage with stable IDs/internal links. Mermaid is
-optional and explicitly lossy. Select only Markdown with `--format markdown`.
-See the [CLI reference](docs/cli-reference.md) and [Confluence guide](skills/mole/references/confluence-export.md).
-
-Generated Markdown/output sections are checked against their previous base.
-Authored changes conflict rather than being silently overwritten; manual sections
-survive updates. Changed evidence reopens affected tasks. Exact unique renames
-retain semantic identity, while ambiguous cases remain explicit.
-Browser-local edits use field hashes and portable JSON export/import. Conflicts
-show previous/current generated values with explicit resolution choices. These
-presentation edits do not change the canonical model or Markdown.
-
-Exports publish immutable generations under a dedicated container. Open
-`MOLE-OPEN.html` or resolve `current.json`; the returned `output` is the active
-bundle. Previous generations remain intact, manual sections carry forward,
-and untracked authored assets stop regeneration until preserved externally.
-
-Inspect the [example catalog](docs/examples/workflows/README.md),
-[offline explorer](docs/examples/workflows/explorer.html), and
+Examples: [workflow catalog](docs/examples/workflows/README.md),
+[offline explorer](docs/examples/workflows/explorer.html) and
 [draw.io file](docs/examples/workflows/confluence/workflows.drawio).
 
-## Boundaries
+## Limitations
 
-Python-first analysis uses host-version AST and detected-framework heuristics
-for FastAPI/Starlette, Django, SQLAlchemy, asyncio and messaging candidates.
-Dynamic dispatch, ambiguous cross-module references, broker guarantees, deployment order,
-and business rules may remain unknown. Unsupported source languages receive
-reduced-coverage text review; documents can represent intended workflows.
-Ignore rules support ordinary glob, slash, ** and negation patterns; Git escaped
-pattern edge cases are unsupported. Diagrams use SCC/layer topology with bounded gutter routes;
-dense connector crossings are possible. Modes bound semantic task counts, not prove
-coverage. See [security boundaries](docs/security-model.md).
+- MOLE is Python-first. FastAPI/Starlette, Django, SQLAlchemy, asyncio and messaging
+  patterns get structured extraction; other languages and documents get text review
+  with less detail.
+- MOLE reads source; it does not run target code, tests or migrations, install
+  dependencies, access the network, or commit, push or publish anything. Dynamic
+  dispatch, broker guarantees, deployment order and business rules may stay unknown
+  or need confirmation from the agent or a human.
+- The engine validates structure, provenance, freshness and output integrity. It
+  does not prove an explanation is correct or useful; review the result.
+- Secret redaction is heuristic. Review generated outputs before sharing them, and
+  do not analyze code you are not allowed to expose.
+- Diagrams are laid out automatically, so dense graphs can have crossing connectors.
+  Use a narrower scope or detail view when needed. See the
+  [security model](docs/security-model.md) for controls and boundaries.
 
-No target-project code/tests/migrations are executed, no dependencies installed,
-and no network, upload, commit, push or publication is performed by the engine.
-Secret suppression is heuristic; review outputs before sharing them.
-
-## Development and review
+## Development
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 python3 tools/evaluate.py --output /tmp/mole-evaluation.json
 python3 tools/package_skill.py --output /tmp/mole-review.zip
 python3 tools/package_source.py --output /tmp/mole-source-review.zip
+git diff --check
 ```
 
-The tests exercise an isolated copy of only the skill, complete CLI workflow
-with network/process denial, persistence/update failures, source/JSON/security
-boundaries, XML/XSD (when configured), and actual Chrome interactions/geometry.
-See [contribution guidance](CONTRIBUTING.md) for development commands and
-[security boundaries](docs/security-model.md) for analysis limitations.
+The test suite installs a copy of only the skill directory and exercises CLI
+workflows with network and subprocess denial, persistence and update failures,
+source and security boundaries, and Chrome interactions when available. Set
+`MOLE_BROWSER_EXECUTABLE` to a Chrome executable for browser tests, and
+`MOLE_DRAWIO_XSD` with `xmllint` for optional draw.io XSD validation. See
+[contributing](CONTRIBUTING.md) for development guidance.
 
-Licensed under [Apache-2.0](LICENSE). The same license is included in the skill payload.
+## License
+
+Licensed under [Apache-2.0](LICENSE). The same license is included in the installed
+skill payload.
